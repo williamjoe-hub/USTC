@@ -11,6 +11,6 @@
 
 ## 如何复核
 
-打开[步行对照](../output/步行对照.html)，将分界线移至两端看门洞与路缘，再进步行模式横移。视差可用来检查门后陈设是否有进深。普通楼层窗后的窗帘和书架是平面材质，不能用于判断房内布局。未更改场景灯光参数。
+打开[步行漫游](https://williamjoe-hub.github.io/USTC/?place=1135310337&view=walk)，从路缘沿台阶走到门前，再向左右横移。视差可用来检查门后陈设是否有进深。普通楼层窗后的窗帘和书架是平面材质，不能用于判断房内布局。未更改场景灯光参数。
 
 工程保留相机表和生成脚本。如有第五版备份，可把其中的 web/campus.js 单独复制到 work/previous6.js，使用 web/src/street-view.mjs 分别以参数 `prev6 --hd --prior` 和 `final6 --hd` 拍摄两版，再运行 scripts/gallery6.py。运行 web/src/record-street.mjs 需要本机已安装 FFmpeg。离线对照页和短片可直接打开。
