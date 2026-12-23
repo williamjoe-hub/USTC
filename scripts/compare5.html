@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东校区 · 楼位比对</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafaf6;color:#173e40;font:14px/1.55 "Microsoft YaHei",sans-serif}
+header,nav,footer,.metrics,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #cbd9d2;padding:12px 20px}h1,h2,p{margin:0}h1{font-size:19px}h2{font-size:18px;line-height:1.4}button,input,select,a{font:inherit;color:inherit}button,input,select,.go{border:1px solid #bbcfc7;border-radius:7px;padding:6px 10px;background:white}button,select{cursor:pointer}button:hover,button:focus-visible{background:#e6f1e9}a{color:#0a6966;text-underline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 308px;height:calc(100dvh - 54px);min-height:580px}section{position:relative;overflow:hidden;background:#eff3ee}svg{width:100%;height:100%;touch-action:none;cursor:grab}svg:active{cursor:grabbing}aside{padding:17px 18px;overflow:auto;background:#fff;border-left:1px solid #ccd9d1}aside>*{margin-bottom:12px}input,select{width:100%}.metrics{justify-content:space-between;background:#f0f5f3;padding:10px 12px;border-radius:9px}.metrics b{font-size:19px;display:block}.go{display:block;background:#105852;color:white;text-align:center;text-decoration:none}.go[hidden]{display:none}small,footer,#msg{font-size:12px;color:#466261}footer{border-top:1px solid #dde5df;padding-top:10px}
+.legend,nav,#scale{position:absolute;background:#fffffff0;border-radius:8px;padding:7px 10px;font-size:13px}.legend{left:12px;top:12px;gap:6px}nav{left:12px;bottom:14px;gap:4px}#scale{right:12px;bottom:14px;text-align:center;pointer-events:none}#bar{border:solid #2c554c;border-width:0 1px 2px;height:6px}
+.base,.model,.lost{vector-effect:non-scaling-stroke;stroke-width:1.2px;fill-rule:evenodd;cursor:pointer}.base{fill:#6b8ed526;stroke:#295ea6}.model{fill:#00897446;stroke:#00836b}.lost{stroke:#79827e;stroke-dasharray:3 3;fill:#89928b25}g.sel path{stroke-width:2.4px}g.sel .base{fill:#5077ed44}g.sel .model{fill:#12b98d70}g:hover path{stroke-width:2.5px}.noB .base,.noM .model,.noP circle{opacity:0;pointer-events:none}label{cursor:pointer;white-space:nowrap}input[type=checkbox]{width:auto;vertical-align:middle;accent-color:currentColor}
+@media(max-width:690px){main{display:block;height:auto}section{height:55dvh;min-height:320px}aside{border-top:1px solid #ccd9d1}header{padding:9px 12px}header small{display:none}.legend{font-size:12px;left:6px;top:6px}}
+</style>
+<header><h1>中国科大东校区　楼位比对</h1><small>北向上　·　点选建筑，拖动平移，滚轮缩放</small></header>
+<main><section><svg id="map" aria-label="东校区建筑轮廓图"></svg>
+<div class="legend"><label style="color:#295ea6"><input type="checkbox" checked data-k="B">底图</label><label style="color:#00836b"><input type="checkbox" checked data-k="M">模型</label><label style="color:#b94d29"><input type="checkbox" checked data-k="P">旧导航点</label><span>┄ 存疑</span></div>
+<nav><button id="all">全校</button><button id="focus">近看</button><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">－</button></nav>
+<div id="scale"><span id="metres"></span><div id="bar"></div></div></section>
+<aside><input type="search" placeholder="搜索名称或楼号，如 204" aria-label="搜索楼号" id="query"><select aria-label="选择建筑" id="list"></select>
+<div id="msg"></div><h2 id="title"></h2><p id="aka"></p>
+<div class="metrics"><div>质心相距<b id="dist"></b></div><div>轮廓交并比<b id="ratio"></b></div></div>
+<p><strong>差异不代表实测误差。</strong> 模型以底图为基础。挑檐、雨棚和依据影像调整的体量都会影响投影。</p>
+<p id="notes"></p><p id="points"></p><a id="walk" class="go">进入三维漫游 ↗</a>
+<footer>校方资料 <a href="https://map.ustc.edu.cn/" target="_blank">校园地图</a><a href="https://weixine.ustc.edu.cn/ustcqy/mobile/newMappro/" target="_blank">校内导航</a><a href="https://www.ustc.edu.cn/info/1366/24816.htm" target="_blank">楼名依据</a><span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · 2026 年 12 月复核</span></footer></aside></main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), svg=$('map'), list=$('list'), q=$('query'), items=data.items.sort((a,b)=>(b.dist??-1)-(a.dist??-1))
+svg.innerHTML=data.base.map((p,i)=>'<path fill="'+['#fdfbf2','#acd8db','#d0e2ba','#edeade','#d8e1dd'][i]+'" fill-rule="evenodd" d="'+p+'"/>').join('')+items.map(t=>'<g id="i'+t.id+'" data-id="'+t.id+'"><title>'+t.n+'</title><path class="'+(t.r?'base':'lost')+'" d="'+t.b+'"/><path class="model" d="'+t.r+'"/></g>').join('')+items.map(t=>t.pts.map(([n,x,y])=>'<circle fill="#c95128" stroke="white" stroke-width=".48" data-id="'+t.id+'" cx="'+x+'" cy="'+y+'" r="2.1" style="cursor:pointer"><title>'+n+'</title></circle>').join('')).join('')
+svg.insertAdjacentHTML('beforeend','<g id="pin" pointer-events="none"><rect x="-53" y="-43" width="106" height="23" rx="6" fill="#143c3c"/><path d="M-5 -21L0 -14L5 -21Z" fill="#143c3c"/><text y="-27" text-anchor="middle" font-size="12" fill="white" id="marker"></text><circle fill="none" stroke="#143c3c" stroke-width="2" cx="0" cy="0" r="11"/></g>')
+function mark(){
+ if(!current)return
+ let el=$('pin'), x=current.east,y=-current.north
+ el.style.display=unit<.55?'none':''
+ el.setAttribute('transform','translate('+x+' '+y+') scale('+unit+')')
+ $('marker').textContent=current.n.length>8?current.n.slice(0,7)+'…':current.n
+}
+let current, cx=0,cy=0,unit=1,drag,moved=false
+function draw(){
+ let w=svg.clientWidth*unit,h=svg.clientHeight*unit
+ svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '))
+ svg.querySelectorAll('circle[data-id]').forEach(p=>p.setAttribute('r',Math.max(2.8*unit,Math.min(5.5*unit,1.4))))
+ mark()
+ let m=[1,2,5,10,20,50,100,200,500].find(m=>m/unit>=32)||500
+ $('metres').textContent=m+' 米';$('bar').style.width=m/unit+'px'
+}
+function fit([x,y,w,h]){
+ cx=x+w/2;cy=y+h/2;unit=Math.max((w+25)/svg.clientWidth,(h+25)/(svg.clientHeight-100));draw()
+}
+function zoom(f,x=0,y=0){
+ let old=unit;unit=Math.min(6,Math.max(.03,unit*f));cx+=x*(old-unit);cy+=y*(old-unit);draw()
+}
+function show(i,close=true){
+ let t=items.find(t=>t.id===i);if(!t)return
+ if(current)$('i'+current.id).classList.remove('sel')
+ current=t;list.value=i;$('i'+i).classList.add('sel')
+ $('title').textContent=t.n;$('dist').textContent=t.r?t.dist.toFixed(2)+' 米':'未显示'
+ $('ratio').textContent=t.r?t.overlap+'%':'—'
+ $('aka').textContent=t.a.slice(0,4).join(' · ')
+ $('notes').textContent=t.r?t.note:'旧图有记录，当前状态存疑，漫游中暂不显示。'
+ $('points').textContent=t.pts.length?'旧导航点距底图轮廓　'+t.pts.map(p=>p[0].replace(/#$/,'号')+' '+p[3]+' 米').join('，')+'。落在内部计零。':'无对应的旧导航样本。'
+ $('walk').hidden=!t.place;$('walk').href='../web/index.html?place='+i
+ if(close)fit(t.rect);else mark()
+}
+function filter(auto){
+ let s=q.value.trim().toLowerCase().replace(/[＃#]/g,''),a=items.filter(t=>[t.n,...t.a].join(' ').toLowerCase().includes(s)||t.id===s)
+ if(/^\d+$/.test(s)){let re=new RegExp('(^|[^0-9])'+s+'([^0-9]|$)');a=a.filter(t=>re.test([t.n,...t.a,t.id].join(' ')))}
+ list.replaceChildren(...a.map(t=>new Option(t.n+(t.r?'':'（存疑）'),t.id)))
+ $('msg').textContent=a.length?a.length+' 项，按质心距从大到小排列':'未找到相关楼宇，下方保留上次选择'
+ if(auto&&a.length&&s)show(a[0].id)
+ else if(!s&&current)list.value=current.id
+}
+q.oninput=()=>filter(true);list.onchange=()=>show(list.value)
+$('focus').onclick=()=>fit(current.rect);$('all').onclick=()=>fit([-400,-520,800,1030]);$('plus').onclick=()=>zoom(.66);$('minus').onclick=()=>zoom(1.5)
+svg.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.8:1.25,e.offsetX-svg.clientWidth/2,e.offsetY-svg.clientHeight/2)}
+svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,cx,cy,e.target.closest('[data-id]')?.dataset.id];moved=false;svg.setPointerCapture(e.pointerId)}
+svg.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>4)moved=true;if(moved){cx=drag[2]-dx*unit;cy=drag[3]-dy*unit;draw()}}
+svg.onpointerup=e=>{if(drag&&!moved&&drag[4]){q.value='';filter(false);show(drag[4])}drag=null}
+svg.onpointercancel=()=>drag=null
+document.querySelectorAll('input[data-k]').forEach(b=>b.onchange=()=>svg.classList.toggle('no'+b.dataset.k,!b.checked))
+const selected=new URLSearchParams(location.search).get('place')
+filter(false);show('1135310337',false);$('all').click();if(selected)show(selected);window.onresize=draw
+</script></html>

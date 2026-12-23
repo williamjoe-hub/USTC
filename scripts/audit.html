@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>东校区建筑核查 · 中国科学技术大学</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif;color:#1a3046}
+main{max-width:1480px;margin:auto;padding:36px 5vw}header{display:flex;align-items:center;justify-content:space-between;padding:0 0 18px;border-bottom:2px solid #0e467d;color:#174972;font-weight:600}
+h1{margin:26px 0 3px;font-size:clamp(26px,3.2vw,42px);line-height:1.35;letter-spacing:-.02em}p{margin:8px 0 14px;color:#506478}a{color:#125b94;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+nav{position:sticky;top:0;background:#f4f6f8f5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0;z-index:2}input,select{font:inherit;color:inherit;background:white;border:1px solid #bdcbd6;border-radius:7px;padding:8px 11px;max-width:100%}
+input{flex:1;min-width:180px}#count,small{font-size:13px;color:#536b80}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(295px,100%),1fr));gap:18px}
+article{border:1px solid #dae2e9;border-radius:12px;overflow:hidden;background:white;display:flex;flex-direction:column}
+.fig{background:#e8edf1 url("study.png") no-repeat;background-size:1200% 1200%;aspect-ratio:4/3}
+main section{padding:17px 19px 19px;display:flex;flex:1;flex-direction:column}
+h2{color:#123a60;font-size:19px;line-height:1.45;margin:7px 0 0}article p{font-size:14px;flex:1;margin:8px 0 16px}
+.links{display:flex;gap:15px;border-top:1px solid #e1e6eb;padding-top:12px;font-size:14px;flex-wrap:wrap}
+.held{color:#935224}footer{font-size:13px;padding-top:22px;color:#536b80}
+@media(max-width:620px){main{padding:20px 4vw}nav{gap:6px;position:static}input{min-width:100%}select{flex:1;font-size:14px}header{font-size:13px}}
+</style>
+<main>
+<header><span>中国科学技术大学　东校区</span><a href="../web/index.html">返回三维校园 ↗</a></header>
+<h1>逐栋实景核查</h1>
+<p>第六版 · 2026 年 12 月复查，共 146 条记录，136 个建筑或设施条目入模，10 处现状待核。下图均为模型渲染。单栋与组团实景可核对局部立面，俯视影像主要用于判断屋顶和平面。层数和高度只供建模参考。</p>
+<p><a href="步行对照.html">18 处步行对照</a>　<a href="楼位比对.html">交互楼位比对图</a>　<a href="../references/survey5.csv">逐栋投影与底图比对</a>　<a href="../references/survey5.poi.csv">校方导航点比对</a>　<a href="https://map.ustc.edu.cn/">校方地图</a>　<a href="https://www.ustc.edu.cn/info/1364/23410.htm">交通方案</a>　偏移量只衡量不同资料之间的差异，不能作为测量精度。</p>
+<nav><input type="search" placeholder="搜楼名、编号或特征，如东活、圆厅" aria-label="搜索"><select aria-label="按依据筛选" id="level"></select><select aria-label="按处理筛选" id="state"></select><select aria-label="按用途筛选" id="group"></select><span id="count" aria-live="polite"></span></nav>
+<div id="grid"></div>
+<footer>俯视图链接定位至 <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Esri World Imagery</a>。实景和俯视图链接需联网，图层随时间更新。全景图请在场景列表选择对应位置。平面数据来自 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。<a href="实景核查.csv">下载核查表</a></footer>
+</main>
+<script>
+const data=__DATA__
+const q=s=>document.querySelector(s), sel=[...document.querySelectorAll('select')]
+for(const [i,s] of sel.entries()){
+ s.add(new Option(['全部依据','全部处理','全部用途'][i],''))
+ for(const v of new Set(data.map(o=>o[s.id])))s.add(new Option(v+'  '+data.filter(o=>o[s.id]===v).length,v))
+ s.onchange=show
+}
+const add=(p,tag,t,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(t)a.textContent=t;p.append(a);return a}
+function show(){
+ const user=q('input').value.trim().toLowerCase()
+ const term=({'东活':'东区活动中心','东区学生活动中心':'东区活动中心','师生活动中心':'东区活动中心','一教':'第一教学楼','二教':'第二教学楼','五教':'第五教学楼','人文楼':'人文与社会科学学院','王璞楼':'第五教学楼','东区食堂':'东区学生食堂','204':'少年班学院','208':'东区学生食堂'})[user]||user
+ const result=data.filter(o=>sel.every(s=>!s.value||s.value===o[s.id])&&[o.title,...o.aliases,o.id,o.note].join(' ').toLowerCase().includes(term))
+ q('#count').textContent=result.length+' / '+data.length
+ const g=q('#grid');g.replaceChildren()
+ for(const o of result){
+  const a=add(g,'article')
+  if(o.thumb){const pic=add(a,'div','','fig');pic.style.backgroundPosition=(o.thumb[0]*100/11)+'% '+(o.thumb[1]*100/11)+'%'}
+  const s=add(a,'section')
+  add(s,'small',o.group+'　/　'+o.level+'　·　'+o.state,!o.thumb?'held':'')
+  add(s,'h2',o.title)
+  add(s,'small',o.id+(o.thumb?'　模型高约 '+o.h.toFixed(1)+' m':''))
+  if(o.aliases.length)add(s,'small',o.aliases.join(' · '))
+  add(s,'p',o.note)
+  const links=add(s,'div','','links')
+  const link=(t,u)=>{const el=add(links,'a',t);el.href=u;el.target='_blank';el.rel='noopener'}
+  if(o.focus)link('校园定位','../web/index.html?place='+o.id)
+  if(o.url)link(o.url.includes('shouxi')?'校园全景 ↗':'查看依据 ↗',o.url)
+  link('俯视图 ↗',o.aerial)
+ }
+ if(!result.length)add(g,'p','没有匹配的建筑。请修改搜索词或筛选条件。')
+}
+q('input').oninput=show
+show()
+</script></html>

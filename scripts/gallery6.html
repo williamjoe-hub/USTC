@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沿路看东区 · 步行视角对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#173733;font-family:"Microsoft Yahei UI","PingFang SC",sans-serif;font-size:14px}
+main{width:min(96vw,1460px);margin:auto;padding:20px 0}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+h1{font:600 25px SimSun,serif;letter-spacing:.08em;margin:0}h2{font-size:21px;letter-spacing:.04em;margin:0}
+a,button{font:inherit;text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-underline-offset:5px}button{cursor:pointer;background:none;border:none}
+header{padding:0 0 16px;border-bottom:1px solid #b8c4ba}header span{font-size:12px;color:#5c756e;letter-spacing:.08em;margin-left:12px}
+main>div{display:grid;grid-template-columns:minmax(0,1fr) 212px;gap:22px;margin-top:18px}
+section{min-width:0}aside{position:relative}#rail{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#a6b5ac transparent}
+#rail button{display:flex;align-items:center;width:100%;gap:10px;white-space:nowrap;font-size:13px;border-radius:5px;padding:6px;margin-bottom:3px}#rail img{width:75px;border-radius:3px}#rail [aria-current=true],.go{background:#154d44;color:white}#rail button:hover:not([aria-current=true]){background:#e3e8df}
+figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:7px;background:#d7e0da;--pos:43%}
+figure img,input{position:absolute;inset:0;margin:0;width:100%;height:100%}#older{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}input{cursor:ew-resize;opacity:0;touch-action:pan-y}
+figure:focus-within{outline:3px solid #549985;outline-offset:3px}figure b{position:absolute;top:15px;padding:6px 12px;border-radius:4px;color:#fff;font-size:12px;background:#142e2cda;pointer-events:none;font-weight:500}
+#left{left:14px}#right{right:14px;background:#0d594c}i{position:absolute;left:var(--pos);height:100%;width:2px;background:white;box-shadow:0 0 8px #1028226b;pointer-events:none}
+i:after{content:"‹  ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#184f47;background:white;border-radius:50%;box-shadow:0 1px 10px #17383044;width:40px;text-align:center;font:600 22px/40px Arial;white-space:pre}
+.row{padding:15px 0 10px}.row>div{display:flex;align-items:center;gap:12px}.row small{color:#58766a;font:14px Consolas,monospace}.go{padding:10px 18px;border-radius:5px;white-space:nowrap}
+nav button{width:36px;height:36px;border:1px solid #b6c5bb;border-radius:50%;font-size:20px;line-height:1}
+nav button:hover{background:#e1e6db}nav{gap:7px}p{line-height:1.8;color:#536860;margin:0}p a{color:#165947;border-bottom:1px solid #96b9af;white-space:nowrap}
+footer{margin-top:18px;padding:14px 0;border-top:1px solid #c7d2c9;font-size:12px;line-height:1.6;color:#536860}
+@media(max-width:920px){main{width:94vw;padding:14px 0}main>div{display:block}aside{margin:14px 0}#rail{display:flex;position:static;gap:7px}#rail button{display:block;width:auto;min-width:113px}#rail img{display:block;width:100%;margin-bottom:5px}header span{display:none}h1{font-size:22px}.row>div{gap:6px}.row{gap:5px;flex-wrap:wrap}h2{font-size:18px}.go{padding:8px 11px}nav button{width:31px;height:31px}nav{gap:3px}figure b{top:7px;font-size:10px;padding:4px 6px}#left{left:7px}#right{right:7px}footer{display:block}footer a{display:inline-block;margin-top:8px}i:after{width:34px;line-height:34px}}
+</style>
+<main>
+<header><div class="row" style="padding:0"><h1>沿路看东区</h1><span>中国科学技术大学　／　第一人称模型对照</span></div><a href="第一人称步行.mp4">▷　步行短片　35 秒</a></header>
+<div><section>
+<figure><img id="newer" alt="第六版"><img id="older" alt="第五版"><b id="left">第五版</b><b id="right">第六版</b><i></i>
+<input id="split" type="range" aria-label="调整第五版所占比例" min="0" max="100" value="43"></figure>
+<div class="row"><div><small id="number"></small><h2 aria-live="polite"></h2></div><div><nav><button id="back" aria-label="上一处">‹</button><button id="next" aria-label="下一处">›</button></nav><a class="go" href="../web/index.html">到这里走走 ↗</a></div></div>
+<p><span id="info"></span>　<a id="ref" target="_blank" rel="noopener"></a></p>
+</section><aside><div id="rail" aria-label="沿途地点"></div></aside></div>
+<footer><div>拖动分界线比较两版模型，按方向键切换地点。两侧均为相同机位、相同视野的模型画面。部分细节按照片推定。</div><a href="实景核查.html">全校资料与核查范围 ↗</a></footer>
+</main>
+<script>
+const sites=[
+ [
+  "north",
+  "老北门",
+  "门架上的藤蔓、校车和转弯区标线。车辆停靠位置按全景估计。",
+  "1135310350",
+  "",
+  "p"
+ ],
+ [
+  "cherry",
+  "樱花大道",
+  "向路中伸展的枝条、树干下段涂白和错缝石板。",
+  "cherry",
+  "",
+  "c"
+ ],
+ [
+  "grove",
+  "樱树下",
+  "看近处树池里的草叶、落花和路缘。树池尺寸按照片比例推定。",
+  "cherry",
+  "grove",
+  "s"
+ ],
+ [
+  "first",
+  "第一教学楼",
+  "砖墙上的分格窗与外机，入口两侧的树坛、红车和自行车。",
+  "265575551",
+  "",
+  "p"
+ ],
+ [
+  "avenue",
+  "天使路",
+  "沿路观察窗台厚度、绿篱层次和石板的边缝。",
+  "1135310337",
+  "avenue",
+  "p"
+ ],
+ [
+  "sgy",
+  "少年班学院",
+  "对照玻璃分格和入口进深。台阶两旁补了植栽，室内仅做门后可见部分。",
+  "1135310337",
+  "",
+  "y"
+ ],
+ [
+  "landing",
+  "少年班平台",
+  "从台阶上看门框、门后陈设和字牌。步行入口位于台阶下。",
+  "1135310337",
+  "",
+  "y"
+ ],
+ [
+  "second",
+  "第二教学楼",
+  "低层窗扇、帘布和架空通道。帘布开合为场景示意。",
+  "271958257",
+  "",
+  "p"
+ ],
+ [
+  "cafe",
+  "1958 咖啡馆",
+  "对照木平台、伞座、桌椅和长窗。",
+  "268207470",
+  "",
+  "p"
+ ],
+ [
+  "coffeedoor",
+  "咖啡馆门前",
+  "看木板接缝、门拉手和玻璃后方的吧台。菜单与室内布置为示意。",
+  "268207470",
+  "coffee",
+  "p"
+ ],
+ [
+  "bikes",
+  "食堂北侧车架",
+  "自行车与停车带边界。校方方案用于核对布局，实际车位数待核。",
+  "284161542",
+  "bikes",
+  "b"
+ ],
+ [
+  "food",
+  "东区学生食堂",
+  "檐下的吊顶、门前铺装和幕墙后方。入口细部缺少正面近照。",
+  "284161542",
+  "",
+  "p"
+ ],
+ [
+  "center",
+  "东区活动中心",
+  "从西面看体块和折梯位置。俯视资料只能支持整体关系。",
+  "267624861",
+  "",
+  "p"
+ ],
+ [
+  "plaza",
+  "东活西廊",
+  "在西廊近看楼梯平台、首层窗带和柱脚。楼梯尺寸为推定。",
+  "267624861",
+  "foyer",
+  "p"
+ ],
+ [
+  "lobby",
+  "东活玻璃门",
+  "沿西廊走近看把手、门框和门后吊顶。室内布置为推定。",
+  "267624861",
+  "foyer",
+  "p"
+ ],
+ [
+  "book",
+  "东区图书馆",
+  "近看双梯之间的通道和上层入口。接待家具与书架为示意。",
+  "284161541",
+  "books",
+  "l"
+ ],
+ [
+  "lab",
+  "物质科学教研楼",
+  "首层入口增设玻璃分格、门框、吊顶与内门。",
+  "686068242",
+  "research",
+  "p"
+ ],
+ [
+  "hall",
+  "东区大礼堂",
+  "入口增加门厅进深，前场铺装和室内细部按可见尺度估计。",
+  "271958271",
+  "",
+  "p"
+ ]
+]
+const refs={
+ p:['校园全景','https://vr.shouxi360.com/index.php?m=content&c=index&a=show&catid=26&id=pNiHHxiHjPg'],
+ y:['学院入口实景','https://sgy.ustc.edu.cn/_upload/article/images/59/56/ea22c85b4f64b9c73ae40da3ed98/6ea601c3-bf6a-4ee8-8bd0-8cb6cfa3e148.png'],
+ s:['沿路实景','https://news.ustc.edu.cn/info/1052/74710.htm'],
+ c:['樱花大道实景','https://news.ustc.edu.cn/info/1056/91122.htm'],
+ b:['校方交通方案','https://www.ustc.edu.cn/info/1364/23410.htm'],
+ l:['图书馆资料','https://lib.ustc.edu.cn/本馆概况/东区图书馆简介/']
+}
+const $=s=>document.querySelector(s), rail=$('#rail'), slider=$('#split')
+let at=0
+sites.forEach(([key,name],i)=>{
+ const item=document.createElement('button')
+ item.innerHTML='<img alt="" src="street6/'+key+'-6.jpg">'+name
+ item.onclick=()=>openSite(i)
+ rail.append(item)
+})
+function openSite(i){
+ at=(i+sites.length)%sites.length
+ const [key,name,note,place,spot,ref]=sites[at]
+ $('#number').textContent=String(at+1).padStart(2,'0')+' / '+sites.length
+ $('h2').textContent=name
+ $('#info').textContent=note
+ $('#ref').href=refs[ref][1]
+ $('#ref').textContent=refs[ref][0]+' ↗'
+ $('#older').src='street6/'+key+'-5.jpg'
+ $('#newer').src='street6/'+key+'-6.jpg'
+ $('.go').href='../web/index.html?place='+place+'&view=walk'+(spot?'&at='+spot:'')
+ Array.from(rail.children).forEach((el,k)=>el.setAttribute('aria-current',k===at))
+ rail.children[at].scrollIntoView({block:'nearest',inline:'nearest'})
+ history.replaceState(null,'','#'+key)
+}
+$('#back').onclick=()=>openSite(at-1)
+$('#next').onclick=()=>openSite(at+1)
+slider.oninput=()=>{
+ $('figure').style.setProperty('--pos',slider.value+'%')
+ $('#left').hidden=slider.value<14
+ $('#right').hidden=slider.value>86
+}
+document.addEventListener('keydown',e=>{
+ if(e.target===slider||e.altKey||e.ctrlKey)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();openSite(at+(e.key==='ArrowLeft'?-1:1))}
+})
+openSite(Math.max(0,sites.findIndex(s=>s[0]===location.hash.slice(1))))
+</script>
+</html>

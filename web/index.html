@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>中国科学技术大学 · 东校区三维漫游</title>
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<main id="map" aria-label="中国科学技术大学东校区三维地图">
+  <canvas id="world" tabindex="0" aria-label="三维场景"></canvas>
+  <div id="pins"></div>
+  <div id="tip" class="paper" hidden></div>
+</main>
+<header class="paper">
+ <svg class="mark" width="44" height="44" viewBox="0 0 44 44" fill="none">
+  <g transform="translate(22 22)" stroke="currentColor" stroke-width="1.6">
+    <ellipse rx="8" ry="21" transform="rotate(15)"/>
+    <ellipse rx="8" ry="21" transform="rotate(75)"/>
+    <ellipse rx="8" ry="21" transform="rotate(135)"/>
+    <circle r="3" fill="currentColor" stroke="none"/>
+  </g>
+ </svg>
+ <div><h1>中国科学技术大学</h1><span>东校区 <i></i> EAST CAMPUS</span></div>
+</header>
+<section class="paper" id="search">
+  <div class="input">
+    <span data-icon="search"></span>
+    <input id="query" type="search" placeholder="搜索建筑、地标" autocomplete="off" aria-label="搜索建筑、地标" role="combobox" aria-expanded="false" aria-controls="results">
+    <button id="browse" aria-label="地点目录" title="地点目录" data-icon="list"></button>
+  </div>
+  <div id="menu" hidden><div id="filters"></div><div id="results" role="listbox"></div></div>
+</section>
+<aside class="paper" id="info" hidden>
+ <div id="category"></div><strong id="title"></strong>
+ <button id="dismiss" title="取消选中" aria-label="取消选中" data-icon="close"></button>
+ <div id="tour" hidden>
+   <button id="prev" title="上一站" aria-label="上一站" data-icon="left"></button>
+   <button id="pause" title="暂停" aria-label="暂停" data-icon="pause"></button>
+   <button id="next" title="下一站" aria-label="下一站" data-icon="right"></button>
+   <div id="counter"></div>
+ </div>
+</aside>
+<nav id="tools" aria-label="地图工具">
+  <button class="paper" id="compass" title="指向正北" aria-label="指向正北">
+    <svg width="40" height="40" viewBox="0 0 40 40" id="north">
+      <text x="20" y="9.5" fill="currentColor" text-anchor="middle" font-size="10" font-weight="bold">N</text>
+      <path d="M20 12L26 24L20 22L14 24Z" fill="#dd593d"/><path d="M20 35L26 24L20 22L14 24Z" fill="#274569"/>
+    </svg>
+  </button>
+  <div class="paper stack">
+    <button id="plus" aria-label="放大" title="放大" data-icon="plus"></button>
+    <button id="minus" aria-label="缩小" title="缩小" data-icon="minus"></button>
+  </div>
+  <div class="paper stack">
+    <button id="tags" title="地名" aria-label="地名" aria-pressed="true" data-icon="pin"></button>
+    <button id="forest" title="树木" aria-label="树木" aria-pressed="true" data-icon="tree"></button>
+    <button id="sun" title="切换至傍晚" aria-label="切换至傍晚" data-icon="sun"></button>
+  </div>
+  <div class="paper stack">
+    <button id="full" aria-label="全屏" title="全屏" data-icon="full"></button>
+    <button id="help" aria-label="操作帮助" title="操作帮助" data-icon="help"></button>
+  </div>
+</nav>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a>
+<div id="scale"><span></span><i></i></div>
+<nav class="paper" id="modes" aria-label="浏览方式">
+  <button data-mode="overview" aria-pressed="true"><span data-icon="overview"></span>总览</button>
+  <button data-mode="plan"><span data-icon="plan"></span>俯视</button>
+  <button data-mode="tour"><span data-icon="tour"></span>巡游</button>
+  <button data-mode="walk"><span data-icon="walk"></span>步行</button>
+</nav>
+<div id="walk" hidden>
+ <aside id="locator" class="paper" aria-label="当前位置">
+   <canvas id="plan-base" width="342" height="450"></canvas>
+   <svg id="marker" viewBox="0 0 28 28"><path d="M14 2L24 25L14 20L4 25Z" fill="#0052c5" stroke="white" stroke-width="2.4" stroke-linejoin="round"/></svg>
+   <b>N</b>
+ </aside>
+ <div class="paper" id="walktip">
+  <span>WASD 移动 · 按中键释放鼠标</span>
+  <button id="mouseLook" title="按鼠标中键或 F 切换转向和自由光标" aria-pressed="false">鼠标转向</button>
+  <div id="pace" role="group" aria-label="步行速度">
+   <button title="慢走（1）">慢走</button><button title="常速（2）">常速</button><button title="快走（3）">快走</button>
+  </div>
+ </div>
+ <section id="pad" aria-label="推摇杆移动，推得越远走得越快" title="拖动摇杆控制方向和速度">
+  <i data-icon="up"></i><i data-icon="left"></i><i data-icon="down"></i><i data-icon="right"></i>
+  <div id="knob"></div>
+ </section>
+</div>
+<dialog class="paper" id="guide">
+ <button id="close" aria-label="关闭" data-icon="close"></button>
+ <h2>漫游指南</h2>
+ <dl>
+ <dt>环顾校园</dt><dd>拖动旋转，右键拖动平移。滚轮缩放。触屏用双指平移或缩放。</dd>
+ <dt>查看建筑</dt><dd>点击楼体或地名，或在搜索框按名称、类别查找。点击指北针可恢复朝北。</dd>
+ <dt>自动巡游</dt><dd>沿地标路线逐站参观。拖动地图会暂停，点击播放继续。</dd>
+ <dt>步行</dt><dd>W / S 前进后退，A / D 横移，Q / E 转向。也可用 ↑ ↓ 前后走，← → 转向。按 1、2、3 选速度，按住 Shift 加速。</dd>
+ <dt>台阶与校门</dt><dd>对准楼梯向前走即可上下。东活折梯在西廊北侧，走到平台后折返。靠近西门或黄山路北门时，等伸缩门或道杆让开再通过。</dd>
+  <dt>环顾四周</dt><dd>步行时直接移动鼠标转向。按 H 隐藏或恢复漫游界面。按一下滚轮中键释放光标，再按一次恢复转向。也可按 F 切换。触屏左手推摇杆，右手拖动画面。</dd>
+ <dt>返回总览</dt><dd>按 Esc 或点击“总览”。</dd>
+ </dl>
+ <p>模型与比例尺仅供示意，请以校园实地情况为准。水上报告厅字形取自<a href="https://commons.wikimedia.org/wiki/File:中国科学与技术大学水上报告厅_USTC_H2O_Auditorium.jpg" target="_blank" rel="noopener">德川裕的照片</a>，经透视校正、补笔与立体化处理，采用 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 许可。</p>
+</dialog>
+<section id="loading"><div><strong>中国科学技术大学</strong><small>正在载入东校区模型</small><i></i></div></section>
+<noscript>请启用 JavaScript 查看三维地图。</noscript>
+<script defer src="campus.js"></script>
+<script defer src="atlas.js"></script>
+</body></html>
+
+
