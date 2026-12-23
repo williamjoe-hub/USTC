@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+*.blend
+*.blend[0-9]*
+*.glb
+*.zip
+.test/
+work/
+web/atlas.js
+web/campus.js
+*.log
+.DS_Store
+Thumbs.db
