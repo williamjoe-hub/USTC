@@ -1,0 +1,109 @@
+name: Build campus and deploy Pages
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Upload validated downloads to the v6.0.0 draft
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: campus-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    env:
+      PYTHONUTF8: '1'
+      CAMPUS_FONT: /usr/share/fonts/truetype/wqy/wqy-zenhei.ttc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install modelling dependencies
+        run: |
+          mkdir -p work output
+          curl -fLsS --retry 4 https://download.blender.org/release/Blender5.2/blender-5.2.1-linux-x64.tar.xz -o work/blender.tar.xz &
+          download=$!
+          python -m pip install shapely==2.1.2 'numpy>=2.2,<3' 'scipy>=1.15,<2' 'pillow>=11,<14'
+          npm --prefix web ci --no-audit --no-fund
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-wqy-zenhei libxi6 libxrender1 libxfixes3 libxkbcommon0 libgl1 libegl1 libsm6
+          test -s "$CAMPUS_FONT"
+          wait "$download"
+          echo 'a31f524fa99a527d3d52b7f5aaa68c34e1a19d5a1c9473f79c5cc610fd5b10e9  work/blender.tar.xz' | sha256sum -c -
+          tar -xf work/blender.tar.xz -C work
+          echo "$PWD/work/blender-5.2.1-linux-x64" >> "$GITHUB_PATH"
+      - name: Generate street geometry, signage and surface textures
+        run: |
+          python scripts/campus.py &
+          geometry=$!
+          python scripts/surfaces5.py
+          python scripts/surfaces6.py
+          python scripts/curtain6.py
+          wait "$geometry"
+      - name: Build Blender project, GLB and viewer
+        run: |
+          blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/assemble.py
+          node web/src/package.mjs
+          node web/src/pages.mjs --data campus.js
+          python scripts/check_site.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Create and check standalone projects
+        if: inputs.package
+        run: |
+          blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/singles.py
+          blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/verify.py
+          python scripts/distribute.py
+      - uses: actions/upload-artifact@v4
+        if: inputs.package
+        with:
+          name: campus-files
+          path: dist/
+          retention-days: 1
+          compression-level: 0
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  downloads:
+    needs: build
+    if: inputs.package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: campus-files
+          path: dist
+      - name: Attach models to the unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test "$(gh release view v6.0.0 --json isDraft -q .isDraft)" = true
+          gh release upload v6.0.0 dist/*
